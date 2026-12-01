@@ -1,0 +1,49 @@
+import {copyFile, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
+
+const categories = ['Aventura', 'Ação', 'Raciocínio', 'Outros'];
+const demos = ['orbita', 'ilhas', 'circuito', 'dunas'];
+const maxGame = 8 * 1024 * 1024;
+const maxCover = 2 * 1024 * 1024;
+const output = new URL('./dist/', import.meta.url);
+const source = new URL('./', import.meta.url);
+
+await Promise.all(['play/', 'demos/', 'covers/'].map(dir => mkdir(new URL(dir, output), {recursive:true})));
+await Promise.all(['index.html', 'style.css', 'app.js', 'logo.png'].map(name => copyFile(new URL(name, source), new URL(name, output))));
+
+const demo = await readFile(new URL('demo.html',source),'utf8');
+await Promise.all(demos.map((id,index) => writeFile(new URL('demos/'+id+'.json',output), JSON.stringify(demo.replace('DATA_THEME', String(index))))));
+
+const catalog = [];
+for (const filename of (await readdir(new URL('games/',source))).filter(name=>name.endsWith('.json')).sort()) {
+  const id = filename.slice(0,-5);
+  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)) throw Error(filename+' tem um nome inválido.');
+  const game = JSON.parse(await readFile(new URL('games/'+filename,source),'utf8'));
+  if(
+    typeof game.title !== 'string' || !game.title.trim() || game.title.length > 70 ||
+    typeof game.author !== 'string' || !game.author.trim() || game.author.length > 70 ||
+    !categories.includes(game.category) || typeof game.featured!=='boolean' ||
+    typeof game.date !== 'string' || !Number.isFinite(Date.parse(game.date)) ||
+    typeof game.html !== 'string' || !game.html.trim() || Buffer.byteLength(game.html)>maxGame
+  ) throw Error(filename+' tem dados inválidos.');
+
+  let cover = null;
+  if (game.cover != null) {
+    const image = typeof game.cover === 'string' && game.cover.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+    if(!image) throw Error(filename+' tem uma capa inválida.');
+    const bytes = Buffer.from(image[2],'base64');
+    const extensions = {png:'png',jpeg:'jpg',webp:'webp'};
+    const valid = {
+      png:bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),
+      jpeg:bytes.subarray(0,3).equals(Buffer.from([255,216,255])),
+      webp:bytes.toString('ascii',0,4)==='RIFF' && bytes.toString('ascii',8,12)==='WEBP',
+    };
+    if(bytes.length>maxCover || !valid[image[1]]) throw Error(filename+' tem uma capa inválida.');
+    cover = './covers/'+id+'.'+extensions[image[1]];
+    await writeFile(new URL(cover,output),bytes);
+  }
+
+  await writeFile(new URL('play/'+filename,output),JSON.stringify(game.html));
+  catalog.push({id,title:game.title.trim(),author:game.author.trim(),category:game.category,theme:categories.indexOf(game.category),date:game.date,featured:game.featured,cover});
+}
+catalog.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+await writeFile(new URL('catalog.json',output),JSON.stringify(catalog,null,2)+'\n');

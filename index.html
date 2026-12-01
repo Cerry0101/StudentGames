@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1030"><title>Arcade da Escola</title><link rel="icon" type="image/png" href="./logo.png"><link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script></head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="./"><img class="brand-icon" src="./logo.png" alt="" width="38" height="38"><span>ARCADE<span class="accent">.</span><small>DA ESCOLA</small></span></a><nav aria-label="Menu"><a href="#jogos">Explorar jogos</a>
+<details class="account"><summary class="outline"><span class="account-avatar" aria-hidden="true"></span>Área do professor</summary>
+<div class="account-panel"><p>Somente professores com permissão no repositório podem publicar jogos.</p><button class="outline upload" type="button">Preparar um jogo</button><a href="https://github.com/Cerry0101/StudentGames/tree/main/games" target="_blank" rel="noopener">Gerenciar no GitHub</a></div>
+</details></nav></div></header>
+<main class="wrap">
+<section class="hero" id="destaques" aria-labelledby="titulo" aria-roledescription="carrossel">
+<div class="hero-copy"><h1 id="titulo">Melhores jogos<br>do <em>semestre!</em></h1>
+<div id="slide-caption" aria-live="off"><h2 id="slide-title"></h2><p id="slide-credit"></p></div>
+<button class="primary" id="slide-play" type="button"><span aria-hidden="true">▶</span> Jogar agora</button>
+<div class="slide-controls" id="slide-controls" aria-label="Controles do carrossel">
+<button class="icon" id="slide-prev" type="button" aria-label="Jogo anterior">‹</button>
+<span id="slide-position"></span>
+<button class="icon" id="slide-next" type="button" aria-label="Próximo jogo">›</button>
+<button class="outline" id="slide-pause" type="button">Pausar</button>
+</div>
+</div>
+<div class="hero-art"><canvas id="hero-art" width="480" height="320" aria-hidden="true"></canvas><img id="hero-cover" alt="" hidden><div class="hero-caption" id="slide-category"></div></div>
+</section>
+<section id="jogos" aria-labelledby="catalog-title">
+<div class="catalog-heading"><div><div class="kicker"><i></i> CATÁLOGO</div><h2 id="catalog-title">Escolha seu próximo jogo<span class="accent">.</span></h2></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar jogos..." aria-label="Buscar jogos"></label></div>
+<div class="filters" aria-label="Categorias"></div><div class="grid" id="grid"></div><p id="status" role="status"></p>
+</section></main>
+<footer><div class="wrap footer"><a class="brand" href="./"><img class="brand-icon" src="./logo.png" alt="" width="38" height="38"> ARCADE DA ESCOLA</a><span>Jogos para explorar e compartilhar.</span></div></footer>
+<dialog id="play"><div class="dialog-head"><div><h2 id="play-title"></h2><p id="play-credit"></p></div><button class="icon close" aria-label="Fechar jogo">✕</button></div><div id="screen"></div><div class="dialog-actions"><button id="share" class="outline">Copiar link</button><button id="full" class="outline">Tela cheia</button></div><p class="feedback" id="share-status" role="status"></p></dialog>
+<dialog id="upload"><div class="dialog-head"><h2>Preparar um jogo</h2><button class="icon close" aria-label="Fechar formulário">✕</button></div>
+<form id="form"><label>Título<input name="title" required maxlength="70"></label><label>Nome de exibição do aluno ou da equipe<input name="author" required maxlength="70"></label><label>Categoria<select name="category"><option>Aventura</option><option>Ação</option><option>Raciocínio</option><option>Outros</option></select></label><label>Arquivo do jogo<input name="game" type="file" accept=".html,.htm" required><small>HTML único com scripts e recursos incorporados, até 8 MB.</small></label><label>Capa opcional<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPEG ou WebP, até 2 MB.</small></label><label class="highlight-choice"><input name="featured" type="checkbox"> Destacar no semestre</label><button class="primary" type="submit">Baixar arquivo para publicar</button><p class="feedback" id="upload-status" role="status"></p><a id="upload-github" href="https://github.com/Cerry0101/StudentGames/upload/main/games" target="_blank" rel="noopener" hidden>Enviar arquivo ao GitHub</a></form></dialog>
+</body></html>

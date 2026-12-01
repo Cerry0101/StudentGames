@@ -1,0 +1,288 @@
+const categories = ['Todos', 'Aventura', 'Ação', 'Raciocínio', 'Outros'];
+const demos = [
+  {id:'orbita',title:'Órbita Neon',category:'Ação',theme:0},
+  {id:'ilhas',title:'Ilhas Suspensas',category:'Aventura',theme:1},
+  {id:'circuito',title:'Circuito Pixel',category:'Raciocínio',theme:2},
+  {id:'dunas',title:'Corrida nas Dunas',category:'Ação',theme:3},
+].map(game => ({...game,author:'Jogo demonstrativo',demo:true}));
+const palettes = [
+  ['#1a174b','#764bb6','#39236c','#71eafb','#ffd049'],
+  ['#0e4455','#438d73','#245869','#9be88e','#fbda63'],
+  ['#281944','#aa48a6','#613076','#f580cc','#8aeeff'],
+  ['#45234d','#d8645a','#a64d64','#ffc47e','#fff1a9'],
+];
+const $ = selector => document.querySelector(selector);
+let games = [...demos];
+let category = 'Todos';
+let selected;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let slides = demos;
+let slideIndex = 0;
+let rotationPaused = motion.matches;
+
+function paint(canvas, theme, hero = false) {
+  const [top,horizon,land,light,gold] = palettes[theme % palettes.length];
+  const c = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  c.save();
+  c.scale(w/480,h/300);
+  const rect = (color,x,y,width,height) => {c.fillStyle=color;c.fillRect(x,y,width,height);};
+  const gradient = c.createLinearGradient(0,0,0,300);
+  gradient.addColorStop(0,top); gradient.addColorStop(1,horizon);
+  rect(gradient,0,0,480,300);
+  for(let i=1;i<72;i++){
+    const x=(i*137)%480,y=(i*i*37)%215;
+    rect(i%4===0?light:'#ffffff70',x,y,i%5===0?4:2,i%5===0?4:2);
+  }
+  const planetX = hero ? 348 : 350;
+  const radius = hero ? 54 : 42;
+  for(let y=-radius;y<=radius;y+=4){
+    const span = Math.floor(Math.sqrt(radius*radius-y*y)/4)*4;
+    rect(y>8?horizon:light,planetX-span,95+y,2*span+4,4);
+  }
+  rect('#ffffff45',planetX-radius-20,89,2*radius+45,3);
+  rect('#ffffff55',planetX-radius-29,101,2*radius+59,3);
+  for(let layer=0;layer<3;layer++){
+    for(let x=0;x<480;x+=8){
+      const peak= Math.round((Math.sin(x/(24+layer*10)+layer)*21 + Math.cos(x/14)*8)/8)*8;
+      const y=201+layer*20+peak;
+      rect([land,top,'#101333'][layer],x,y,8,300-y);
+    }
+  }
+  for(let i=0;i<18;i++) rect(i%3===0?light:land,(i*89)%480,240+(i*17)%53,5+i%5*3,3);
+  if(theme===2){
+    for(let x=0;x<5;x++) for(let y=0;y<3;y++){
+      rect((x+y)%3===0?gold:light,158+x*31,76+y*31,24,24);
+      rect((x+y)%3===0?gold:horizon,163+x*31,81+y*31,14,14);
+    }
+  } else if(theme===1){
+    for(const [x,y] of [[76,175],[187,122],[286,180]]){
+      rect(light,x,y,77,9); rect(land,x+6,y+9,65,13);rect(top,x+17,y+22,42,13);
+      rect(gold,x+30,y-19,11,11);
+    }
+  } else {
+    const sprite = [
+      '......gg......',
+      '.....gggg.....',
+      '.....wbbw.....',
+      '....wwbbww....',
+      '..llwwyywwll..',
+      '.lllwwyywwlll.',
+      'llwwwwwwwwwwll',
+      'll.yyy..yyy.ll',
+      '...ygy..ygy...',
+      '....g....g....',
+    ];
+    const size = hero ? 10 : 8;
+    c.save(); c.translate(hero?225:218,hero?150:145);c.rotate(hero?.42:theme===3?1.15:.25);
+    sprite.forEach((row,y)=>[...row].forEach((pixel,x)=>{
+      const color={g:gold,w:'#f0f6ff',b:'#394fa5',l:light,y:'#fd8054'}[pixel];
+      if(color) rect(color,(x-7)*size,(y-5)*size,size,size);
+    }));
+    c.restore();
+    rect(gold,93,96,10,10);rect(light,107,158,8,8);rect(gold,307,198,9,9);
+  }
+  c.restore();
+}
+
+function node(tag, className, content) {
+  const el = document.createElement(tag);
+  el.className = className;
+  if(content) el.textContent = content;
+  return el;
+}
+
+function gameCard(game) {
+  const card = node('button','card');
+  const thumb = node('span','thumb');
+  thumb.style.display='block';
+  if(game.cover){
+    const img = node('img',''); img.src=game.cover; img.alt=''; img.loading='lazy'; thumb.append(img);
+  } else {
+    const canvas = node('canvas',''); canvas.width=480;canvas.height=292;canvas.setAttribute('aria-hidden','true');paint(canvas, game.theme??0);thumb.append(canvas);
+  }
+  thumb.append(node('span','badge',game.category));
+  const body=node('span','card-body');
+  body.append(node('span','card-title',game.title),node('span','credit',game.author),node('span','play-mark','▶'));
+  card.append(thumb,body); card.addEventListener('click',()=>openGame(game));
+  return card;
+}
+
+function render() {
+  const query = $('#search').value.trim().toLocaleLowerCase('pt-BR');
+  const visible = games.filter(game => (category==='Todos'||game.category===category)
+    && (game.title+' '+game.author).toLocaleLowerCase('pt-BR').includes(query));
+  $('#grid').replaceChildren(...visible.map(gameCard));
+  $('#status').textContent = visible.length ? '' : 'Nenhum jogo encontrado.';
+}
+
+function showSlide() {
+  const game = slides[slideIndex];
+  $('#slide-title').textContent = game.title;
+  $('#slide-credit').textContent = game.demo ? 'Demonstração · Os destaques da turma aparecem aqui.' : game.author;
+  $('#slide-category').textContent = game.category;
+  $('#slide-position').textContent = (slideIndex + 1)+' / '+slides.length;
+  $('#slide-controls').hidden = slides.length < 2;
+  $('#slide-pause').textContent = rotationPaused ? 'Reproduzir' : 'Pausar';
+  const cover = $('#hero-cover');
+  const canvas = $('#hero-art');
+  cover.hidden = !game.cover;
+  canvas.hidden = !!game.cover;
+  if(game.cover) cover.src = game.cover;
+  else paint(canvas,game.theme??0,true);
+}
+
+function renderHighlights() {
+  const current = slides[slideIndex]?.id;
+  const featured = games.filter(game => game.featured);
+  slides = featured.length ? featured : demos;
+  slideIndex = Math.max(0,slides.findIndex(game => game.id === current));
+  showSlide();
+}
+
+async function openGame(game) {
+  selected=game;
+  $('#play-title').textContent=game.title;
+  $('#play-credit').textContent=game.author;
+  $('#share-status').textContent='';
+  const frame=node('iframe','');
+  frame.title=game.title;
+  frame.setAttribute('sandbox','allow-scripts');
+  const screen = $('#screen');
+  screen.replaceChildren(node('p','loading-game','Carregando jogo…'));
+  if(!$('#play').open) $('#play').showModal();
+  const url=new URL(location.href);url.hash='';url.searchParams.set('jogo',game.id);
+  history.replaceState(null,'',url);
+  try {
+    const path=game.demo?'./demos/':'./play/';
+    const response=await fetch(path+encodeURIComponent(game.id)+'.json');
+    if(!response.ok) throw Error();
+    const html=await response.json();
+    if(typeof html!=='string') throw Error();
+    if(selected!==game || !$('#play').open) return;
+    const policy="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'unsafe-inline' blob: data:; img-src blob: data:; media-src blob: data:; font-src blob: data:; worker-src blob:; connect-src blob: data:; form-action 'none'; base-uri 'none'";
+    frame.srcdoc='<!doctype html><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+html.replace(/^\s*<!doctype[^>]*>/i,'');
+    screen.replaceChildren(frame);
+  } catch {
+    if(selected===game && $('#play').open) screen.replaceChildren(node('p','loading-game','Não foi possível abrir este jogo.'));
+  }
+}
+
+async function loadGames() {
+  const response=await fetch('./catalog.json',{cache:'no-store'});
+  if(!response.ok) throw Error('O catálogo não pôde ser atualizado.');
+  games=[...await response.json(),...demos];
+  render();
+  renderHighlights();
+}
+
+function moveSlide(offset) {
+  slideIndex=(slideIndex+offset+slides.length)%slides.length;
+  showSlide();
+}
+
+const carousel = $('#destaques');
+carousel.addEventListener('focusin',event=>{
+  if(event.target.id === 'slide-pause') return;
+  rotationPaused = true;
+  $('#slide-caption').setAttribute('aria-live','polite');
+  $('#slide-pause').textContent = 'Reproduzir';
+});
+$('#slide-prev').onclick = () => moveSlide(-1);
+$('#slide-next').onclick = () => moveSlide(1);
+$('#slide-play').onclick = () => openGame(slides[slideIndex]);
+$('#slide-pause').onclick = () => {
+  rotationPaused = !rotationPaused;
+  $('#slide-caption').setAttribute('aria-live',rotationPaused?'polite':'off');
+  showSlide();
+};
+motion.addEventListener('change',event=>{
+  if(event.matches){
+    rotationPaused = true;
+    showSlide();
+  }
+});
+setInterval(()=>{
+  if(!rotationPaused && slides.length>1 && !document.hidden && !carousel.matches(':hover') && !document.querySelector('dialog[open]')) moveSlide(1);
+},7500);
+showSlide();
+for(const label of categories){
+  const button=node('button','filter',label);
+  button.setAttribute('aria-pressed',String(label===category));
+  button.onclick=()=>{
+    category=label;
+    for(const filter of $('.filters').children) filter.setAttribute('aria-pressed',String(filter===button));
+    render();
+  };
+  $('.filters').append(button);
+}
+$('#search').addEventListener('input',render);
+$('.upload').onclick=()=>{
+  $('.account').open = false;
+  $('#upload').showModal();
+};
+for(const button of document.querySelectorAll('.close')) button.onclick=()=>button.closest('dialog').close();
+$('#play').addEventListener('close',()=>{
+  $('#screen').replaceChildren();
+  const url=new URL(location.href);url.searchParams.delete('jogo');history.replaceState(null,'',url);
+  selected=undefined;
+});
+$('#share').onclick=async()=>{
+  if(!selected) return;
+  try {await navigator.clipboard.writeText(location.href);$('#share-status').textContent='Link copiado!';}
+  catch {$('#share-status').textContent='Copie o endereço da barra do navegador para compartilhar.';}
+};
+$('#full').onclick=async()=>{
+  try {await $('#screen').requestFullscreen();}
+  catch {$('#share-status').textContent='Tela cheia indisponível neste navegador.';}
+};
+$('#form').onsubmit=async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const button=form.querySelector('button');
+  const feedback=$('#upload-status');
+  const data=new FormData(form);
+  const githubLink=$('#upload-github');
+  githubLink.hidden=true;
+  feedback.textContent='';
+  if(data.get('game').size>8*1024*1024 || data.get('cover').size>2*1024*1024){
+    feedback.textContent='O arquivo excede o tamanho permitido.';
+    return;
+  }
+  button.disabled=true;
+  try {
+    const game=data.get('game');
+    const coverFile=data.get('cover');
+    const title=data.get('title').trim();
+    const author=data.get('author').trim();
+    if(!title || !author || !game.size || !/\.html?$/i.test(game.name)) throw Error('Preencha o título, a autoria e selecione um arquivo HTML.');
+    if(coverFile.size && !['image/png','image/jpeg','image/webp'].includes(coverFile.type)) throw Error('Use uma capa PNG, JPEG ou WebP.');
+    const cover=coverFile.size ? await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(Error('Não foi possível ler a capa.'));
+      reader.readAsDataURL(coverFile);
+    }) : null;
+    const record={title,author,category:data.get('category'),featured:data.has('featured'),date:new Date().toISOString(),cover,html:await game.text()};
+    const id=crypto.randomUUID();
+    const download=node('a','');
+    download.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)+'\n'],{type:'application/json'}));
+    download.download=id+'.json';
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(()=>URL.revokeObjectURL(download.href),30000);
+    feedback.textContent='Arquivo preparado. Envie o JSON ao GitHub e confirme o commit para publicar.';
+    githubLink.hidden=false;
+  } catch(error){feedback.textContent=error.message||'Não foi possível preparar o jogo.';}
+  finally {button.disabled=false;}
+};
+render();
+const incoming=new URLSearchParams(location.search).get('jogo');
+loadGames().catch(error=>{$('#status').textContent=error.message;}).finally(()=>{
+  if(!incoming) return;
+  const game=games.find(item=>item.id===incoming);
+  if(game) openGame(game);
+  else $('#status').textContent='Jogo indisponível.';
+});
