@@ -1,4 +1,5 @@
 const categories = ['Todos', 'Aventura', 'Ação', 'Raciocínio', 'Outros'];
+const defaultTrack = 'games';
 const demos = [
   {id:'orbita',title:'Órbita Neon',category:'Ação',theme:0},
   {id:'ilhas',title:'Ilhas Suspensas',category:'Aventura',theme:1},
@@ -14,6 +15,7 @@ const palettes = [
 const $ = selector => document.querySelector(selector);
 let games = [...demos];
 let category = 'Todos';
+let track = defaultTrack;
 let selected;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let slides = demos;
@@ -111,10 +113,11 @@ function gameCard(game) {
 
 function render() {
   const query = $('#search').value.trim().toLocaleLowerCase('pt-BR');
-  const visible = games.filter(game => (category==='Todos'||game.category===category)
+  const trackGames = games.filter(game => (game.track ?? defaultTrack) === track);
+  const visible = trackGames.filter(game => (track!==defaultTrack||category==='Todos'||game.category===category)
     && (game.title+' '+game.author).toLocaleLowerCase('pt-BR').includes(query));
   $('#grid').replaceChildren(...visible.map(gameCard));
-  $('#status').textContent = visible.length ? '' : 'Nenhum jogo encontrado.';
+  $('#status').textContent = visible.length ? '' : trackGames.length ? 'Nenhum resultado nesta trilha.' : 'Ainda não há projetos nesta trilha.';
 }
 
 function showSlide() {
@@ -135,7 +138,7 @@ function showSlide() {
 
 function renderHighlights() {
   const current = slides[slideIndex]?.id;
-  const featured = games.filter(game => game.featured);
+  const featured = games.filter(game => game.featured && (game.track ?? defaultTrack) === defaultTrack);
   slides = featured.length ? featured : demos;
   slideIndex = Math.max(0,slides.findIndex(game => game.id === current));
   showSlide();
@@ -237,6 +240,41 @@ for(const label of categories){
   $('.filters').append(button);
 }
 $('#search').addEventListener('input',render);
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTrack(tab) {
+  track = tab.dataset.track;
+  for(const item of tabs){
+    item.setAttribute('aria-selected',String(item===tab));
+    item.tabIndex = item===tab ? 0 : -1;
+  }
+  $('#track-panel').setAttribute('aria-labelledby',tab.id);
+  $('.filters').hidden = track!==defaultTrack;
+  $('#search').value = '';
+  render();
+}
+tabs.forEach((tab,index)=>{
+  tab.onclick = () => selectTrack(tab);
+  tab.onkeydown = event => {
+    const target = {
+      ArrowLeft:tabs[(index+tabs.length-1)%tabs.length],
+      ArrowRight:tabs[(index+1)%tabs.length],
+      Home:tabs[0],
+      End:tabs[tabs.length-1],
+    }[event.key];
+    if(!target) return;
+    event.preventDefault();
+    selectTrack(target);
+    target.focus();
+  };
+});
+
+const trackField = $('#form [name="track"]');
+function updateTrackFields() {
+  const isGame = trackField.value===defaultTrack;
+  $('#category-field').hidden = !isGame;
+  $('.highlight-choice').hidden = !isGame;
+}
+trackField.addEventListener('change',updateTrackFields);
 $('.upload').onclick=()=>{
   $('.account').open = false;
   $('#upload').showModal();
@@ -283,7 +321,9 @@ $('#form').onsubmit=async event=>{
       reader.onerror=()=>reject(Error('Não foi possível ler a capa.'));
       reader.readAsDataURL(coverFile);
     }) : null;
-    const record={title,author,category:data.get('category'),featured:data.has('featured'),date:new Date().toISOString(),cover,html:await game.text()};
+    const projectTrack=data.get('track');
+    const isGame=projectTrack===defaultTrack;
+    const record={title,author,track:projectTrack,category:isGame?data.get('category'):'Outros',featured:isGame&&data.has('featured'),date:new Date().toISOString(),cover,html:await game.text()};
     const id=crypto.randomUUID();
     const download=node('a','');
     download.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)+'\n'],{type:'application/json'}));

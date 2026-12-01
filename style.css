@@ -87,3 +87,15 @@
   #grid{grid-template-columns:1fr}
   #grid .card{display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center}
 }
+
+.track-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.track-tabs button{flex:0 1 160px;min-width:0;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:#141d44;color:var(--text);font-weight:800}
+.track-tabs button[aria-selected=true]{background:var(--yellow);border-color:var(--yellow);color:#171b35}
+.track-tabs button:focus-visible{outline-offset:-4px}
+#track-panel>.search{width:min(100%,290px);margin-bottom:14px}
+#track-panel>.search input{width:100%}
+@media(max-width:680px){
+  .track-tabs{gap:5px}
+  .track-tabs button{flex:1}
+  #track-panel>.search{width:100%}
+}

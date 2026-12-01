@@ -1,6 +1,7 @@
 import {copyFile, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 
 const categories = ['Aventura', 'Ação', 'Raciocínio', 'Outros'];
+const tracks = ['games', 'robotica', 'designer'];
 const demos = ['orbita', 'ilhas', 'circuito', 'dunas'];
 const maxGame = 8 * 1024 * 1024;
 const maxCover = 2 * 1024 * 1024;
@@ -18,10 +19,11 @@ for (const filename of (await readdir(new URL('games/',source))).filter(name=>na
   const id = filename.slice(0,-5);
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)) throw Error(filename+' tem um nome inválido.');
   const game = JSON.parse(await readFile(new URL('games/'+filename,source),'utf8'));
+  const track = game.track ?? 'games';
   if(
     typeof game.title !== 'string' || !game.title.trim() || game.title.length > 70 ||
     typeof game.author !== 'string' || !game.author.trim() || game.author.length > 70 ||
-    !categories.includes(game.category) || typeof game.featured!=='boolean' ||
+    !tracks.includes(track) || !categories.includes(game.category) || typeof game.featured!=='boolean' ||
     typeof game.date !== 'string' || !Number.isFinite(Date.parse(game.date)) ||
     typeof game.html !== 'string' || !game.html.trim() || Buffer.byteLength(game.html)>maxGame
   ) throw Error(filename+' tem dados inválidos.');
@@ -43,7 +45,7 @@ for (const filename of (await readdir(new URL('games/',source))).filter(name=>na
   }
 
   await writeFile(new URL('play/'+filename,output),JSON.stringify(game.html));
-  catalog.push({id,title:game.title.trim(),author:game.author.trim(),category:game.category,theme:categories.indexOf(game.category),date:game.date,featured:game.featured,cover});
+  catalog.push({id,title:game.title.trim(),author:game.author.trim(),track,category:game.category,theme:categories.indexOf(game.category),date:game.date,featured:game.featured,cover});
 }
 catalog.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
 await writeFile(new URL('catalog.json',output),JSON.stringify(catalog,null,2)+'\n');
