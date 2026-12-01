@@ -183,6 +183,25 @@ function moveSlide(offset) {
 }
 
 const carousel = $('#destaques');
+const slideArt = $('.hero-art');
+let touchStart;
+
+slideArt.addEventListener('touchstart',event=>{
+  touchStart = event.touches.length===1 ? event.touches[0] : undefined;
+},{passive:true});
+slideArt.addEventListener('touchcancel',()=>{touchStart=undefined;},{passive:true});
+slideArt.addEventListener('touchend',event=>{
+  const start = touchStart;
+  touchStart = undefined;
+  if(!start || slides.length<2) return;
+  const end = event.changedTouches[0];
+  const dx = end.clientX-start.clientX;
+  const dy = end.clientY-start.clientY;
+  if(Math.abs(dx)<42 || Math.abs(dx)<=Math.abs(dy)) return;
+  rotationPaused = true;
+  $('#slide-caption').setAttribute('aria-live','polite');
+  moveSlide(dx<0 ? 1 : -1);
+},{passive:true});
 carousel.addEventListener('focusin',event=>{
   if(event.target.id === 'slide-pause') return;
   rotationPaused = true;

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1030"><title>Arcade da Escola</title><link rel="icon" type="image/png" href="./logo.png"><link rel="stylesheet" href="./style.css?v=logo-antimargem"><script defer src="./app.js"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1030"><title>Arcade da Escola</title><link rel="icon" type="image/png" href="./logo.png"><link rel="stylesheet" href="./style.css?v=mobile"><script defer src="./app.js?v=mobile"></script></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="./"><img class="brand-icon" src="./logo.png" alt="" width="38" height="38"><span>ARCADE<span class="accent">.</span><small>DA ESCOLA</small></span></a><nav aria-label="Menu"><a href="#jogos">Explorar jogos</a>
 <details class="account"><summary class="outline"><span class="account-avatar" aria-hidden="true"></span>Área do professor</summary>
@@ -8,14 +8,16 @@
 </details></nav></div></header>
 <main class="wrap">
 <section class="hero" id="destaques" aria-labelledby="titulo" aria-roledescription="carrossel">
-<div class="hero-copy"><h1 id="titulo">Melhores jogos<br>do <em>semestre!</em></h1>
+<div class="hero-copy"><h1 id="titulo">Melhores jogos<br> do <em>semestre!</em></h1>
 <div id="slide-caption" aria-live="off"><h2 id="slide-title"></h2><p id="slide-credit"></p></div>
+<div class="slide-actions">
 <button class="primary" id="slide-play" type="button"><span aria-hidden="true">▶</span> Jogar agora</button>
 <div class="slide-controls" id="slide-controls" aria-label="Controles do carrossel">
 <button class="icon" id="slide-prev" type="button" aria-label="Jogo anterior">‹</button>
 <span id="slide-position"></span>
 <button class="icon" id="slide-next" type="button" aria-label="Próximo jogo">›</button>
 <button class="outline" id="slide-pause" type="button">Pausar</button>
+</div>
 </div>
 </div>
 <div class="hero-art"><canvas id="hero-art" width="480" height="320" aria-hidden="true"></canvas><img id="hero-cover" alt="" hidden><div class="hero-caption" id="slide-category"></div></div>

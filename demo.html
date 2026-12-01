@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
-*{box-sizing:border-box}body{margin:0;background:#10163a;color:white;font:16px system-ui;text-align:center}canvas{display:block;margin:auto;width:min(100%,560px);max-height:55vh;object-fit:contain;touch-action:none}p{margin:6px}button{background:#ffd33e;color:#121739;border:0;padding:7px 15px;border-radius:8px;font:700 16px system-ui;cursor:pointer}
+*{box-sizing:border-box}body{margin:0;background:#10163a;color:white;font:16px system-ui;text-align:center}canvas{display:block;margin:auto;width:min(100%,560px,97vh);height:auto;touch-action:none}p{margin:6px}button{min-height:44px;background:#ffd33e;color:#121739;border:0;padding:7px 15px;border-radius:8px;font:700 16px system-ui;cursor:pointer}
 </style><body data-theme="DATA_THEME"><canvas width="480" height="270" aria-label="Área do jogo"></canvas><p id="info" role="status"></p><button id="reset">Recomeçar</button><script>
 const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'), info=document.querySelector('#info');
 const theme=Number(document.body.dataset.theme), logic=theme===2;
