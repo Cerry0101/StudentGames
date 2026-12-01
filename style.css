@@ -94,8 +94,11 @@
 .track-tabs button:focus-visible{outline-offset:-4px}
 #track-panel>.search{width:min(100%,290px);margin-bottom:14px}
 #track-panel>.search input{width:100%}
+#mentors-panel{padding:20px;border:1px solid var(--line);border-radius:12px;background:#141d44}
+#mentors-panel h3{font-size:1.3rem}
+#mentors-panel p{margin:8px 0 0;color:var(--muted)}
 @media(max-width:680px){
   .track-tabs{gap:5px}
-  .track-tabs button{flex:1}
+  .track-tabs button{flex:1;padding-inline:4px;font-size:clamp(.8rem,3.7vw,1rem)}
   #track-panel>.search{width:100%}
 }

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1030"><title>Arcade da Escola</title><link rel="icon" type="image/png" href="./logo.png"><link rel="stylesheet" href="./style.css?v=trilhas"><script defer src="./app.js?v=trilhas"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1030"><title>Arcade da Escola</title><link rel="icon" type="image/png" href="./logo.png"><link rel="stylesheet" href="./style.css?v=mentores"><script defer src="./app.js?v=mentores"></script></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="./"><img class="brand-icon" src="./logo.png" alt="" width="38" height="38"><span>ARCADE<span class="accent">.</span><small>DA ESCOLA</small></span></a><nav aria-label="Menu"><a href="#jogos">Explorar jogos</a>
 <details class="account"><summary class="outline"><span class="account-avatar" aria-hidden="true"></span>Área do professor</summary>
@@ -28,10 +28,15 @@
 <button id="tab-games" type="button" role="tab" aria-controls="track-panel" aria-selected="true" data-track="games">Games</button>
 <button id="tab-robotica" type="button" role="tab" aria-controls="track-panel" aria-selected="false" tabindex="-1" data-track="robotica">Robótica</button>
 <button id="tab-designer" type="button" role="tab" aria-controls="track-panel" aria-selected="false" tabindex="-1" data-track="designer">Designer</button>
+<button id="tab-mentores" type="button" role="tab" aria-controls="mentors-panel" aria-selected="false" tabindex="-1">Mentores</button>
 </div>
 <div id="track-panel" role="tabpanel" aria-labelledby="tab-games">
 <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar nesta trilha..." aria-label="Buscar nesta trilha"></label>
 <div class="filters" aria-label="Categorias"></div><div class="grid" id="grid"></div><p id="status" role="status"></p>
+</div>
+<div id="mentors-panel" role="tabpanel" aria-labelledby="tab-mentores" tabindex="0" hidden>
+<h3>Mentores das trilhas</h3>
+<p>Os perfis dos mentores aparecerão aqui quando forem publicados.</p>
 </div>
 </section></main>
 <footer><div class="wrap footer"><a class="brand" href="./"><img class="brand-icon" src="./logo.png" alt="" width="38" height="38"> ARCADE DA ESCOLA</a><span>Jogos para explorar e compartilhar.</span></div></footer>

@@ -242,11 +242,15 @@ for(const label of categories){
 $('#search').addEventListener('input',render);
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 function selectTrack(tab) {
-  track = tab.dataset.track;
   for(const item of tabs){
     item.setAttribute('aria-selected',String(item===tab));
     item.tabIndex = item===tab ? 0 : -1;
   }
+  const showMentors = tab.id==='tab-mentores';
+  $('#mentors-panel').hidden = !showMentors;
+  $('#track-panel').hidden = showMentors;
+  if(showMentors) return;
+  track = tab.dataset.track;
   $('#track-panel').setAttribute('aria-labelledby',tab.id);
   $('.filters').hidden = track!==defaultTrack;
   $('#search').value = '';
