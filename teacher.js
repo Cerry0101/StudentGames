@@ -1,6 +1,5 @@
 (() => {
-  const endpoint = 'https://cayvwmufzacarbewwgak.supabase.co';
-  const publishableKey = 'sb_publishable_i1BpVjQTZmxJ1Xu2LzMa-w_P3sDFX0j';
+  const {endpoint,key:publishableKey} = window.arcadePublication;
   const accountEmail = 'belem.happycode@gmail.com';
   const $ = selector => document.querySelector(selector);
   const dialog = $('#teacher');
@@ -66,6 +65,10 @@
       dialog.showModal();
     }
     return allowed;
+  };
+  window.arcadePublishGame = (metadata,file,cover,progress) => {
+    if (!token) throw Error('Entre novamente como Admin.');
+    return window.arcadePublication.publish(metadata,file,cover,token,progress);
   };
 
   $('.upload').onclick = () => {

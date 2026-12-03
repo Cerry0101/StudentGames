@@ -12,7 +12,9 @@ const output = new URL('./dist/', import.meta.url);
 const source = new URL('./', import.meta.url);
 
 await Promise.all(['play/', 'demos/', 'covers/'].map(dir => mkdir(new URL(dir, output), {recursive:true})));
-await Promise.all(['index.html', 'style.css', 'app.js', 'teacher.js', 'logo.png'].map(name => copyFile(new URL(name, source), new URL(name, output))));
+await Promise.all(['index.html', 'style.css', 'app.js', 'teacher.js', 'publication.js', 'logo.png'].map(name => copyFile(new URL(name, source), new URL(name, output))));
+await copyFile(new URL('node_modules/fflate/esm/browser.js',source),new URL('fflate.js',output));
+await copyFile(new URL('node_modules/fflate/LICENSE',source),new URL('fflate-LICENSE.txt',output));
 
 const demo = await readFile(new URL('demo.html',source),'utf8');
 await Promise.all(demos.map((id,index) => writeFile(new URL('demos/'+id+'.json',output), JSON.stringify(demo.replace('DATA_THEME', String(index))))));

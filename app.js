@@ -159,12 +159,14 @@ async function openGame(game) {
   history.replaceState(null,'',url);
   try {
     const path=game.demo?'./demos/':'./play/';
-    const response=await fetch(path+encodeURIComponent(game.id)+'.json');
+    const remoteBase = game.source==='supabase' ? window.arcadePublication.baseFor(game.id) : null;
+    const response=await fetch(remoteBase ? remoteBase+'index.json' : path+encodeURIComponent(game.id)+'.json');
     if(!response.ok) throw Error();
     const html=await response.json();
     if(typeof html!=='string') throw Error();
     if(selected!==game || !$('#play').open) return;
-    const assetBase = game.format==='construct3' ? new URL('./play/'+encodeURIComponent(game.id)+'/',location.href) : null;
+    const assetBase = remoteBase ? new URL(remoteBase)
+      : game.format==='construct3' ? new URL('./play/'+encodeURIComponent(game.id)+'/',location.href) : null;
     const assetSource = assetBase ? ' '+assetBase.href : '';
     const base = assetBase ? '<base href="'+assetBase.href+'">' : '';
     const policy = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data:"+assetSource
@@ -180,9 +182,17 @@ async function openGame(game) {
 }
 
 async function loadGames() {
-  const response=await fetch('./catalog.json',{cache:'no-store'});
-  if(!response.ok) throw Error('O catálogo não pôde ser atualizado.');
-  games=[...await response.json(),...demos];
+  const [legacy,recent] = await Promise.allSettled([
+    fetch('./catalog.json',{cache:'no-store'}).then(response=>{
+      if(!response.ok) throw Error();
+      return response.json();
+    }),
+    window.arcadePublication.readCatalog(),
+  ]);
+  if(legacy.status==='rejected' && recent.status==='rejected') throw Error('O catálogo não pôde ser atualizado.');
+  const records=[...(recent.value??[]),...(legacy.value??[])];
+  records.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+  games=[...records,...demos];
   render();
   renderHighlights();
 }
@@ -303,13 +313,11 @@ $('#full').onclick=async()=>{
 };
 $('#form').onsubmit=async event=>{
   event.preventDefault();
-  if (!await window.arcadeTeacherAllowed?.()) return;
   const form=event.currentTarget;
   const button=form.querySelector('button');
+  if(button.disabled) return;
   const feedback=$('#upload-status');
   const data=new FormData(form);
-  const githubLink=$('#upload-github');
-  githubLink.hidden=true;
   feedback.textContent='';
   if(data.get('game').size>12*1024*1024 || data.get('cover').size>2*1024*1024){
     feedback.textContent='O arquivo excede o tamanho permitido.';
@@ -317,6 +325,7 @@ $('#form').onsubmit=async event=>{
   }
   button.disabled=true;
   try {
+    if (!await window.arcadeTeacherAllowed?.()) return;
     const game=data.get('game');
     const coverFile=data.get('cover');
     const title=data.get('title').trim();
@@ -326,31 +335,31 @@ $('#form').onsubmit=async event=>{
     const signature = new Uint8Array(await game.slice(0,4).arrayBuffer());
     if(![80,75,3,4].every((byte,index)=>signature[index]===byte)) throw Error('O arquivo selecionado não é um ZIP válido.');
     if(coverFile.size && !['image/png','image/jpeg','image/webp'].includes(coverFile.type)) throw Error('Use uma capa PNG, JPEG ou WebP.');
-    const [archive,cover]=await Promise.all([readDataUrl(game),coverFile.size ? readDataUrl(coverFile) : null]);
     const projectTrack=data.get('track');
     const isGame=projectTrack===defaultTrack;
-    const record={title,author,track:projectTrack,category:isGame?data.get('category'):'Outros',featured:isGame&&data.has('featured'),date:new Date().toISOString(),cover,format,zip:archive.split(',')[1]};
-    const id=crypto.randomUUID();
-    const download=node('a','');
-    download.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)+'\n'],{type:'application/json'}));
-    download.download=id+'.json';
-    document.body.append(download);
-    download.click();
-    download.remove();
-    setTimeout(()=>URL.revokeObjectURL(download.href),30000);
-    feedback.textContent='Arquivo preparado. Envie o JSON ao GitHub e confirme o commit para publicar.';
-    githubLink.hidden=false;
+    const record={title,author,track:projectTrack,category:isGame?data.get('category'):'Outros',featured:isGame&&data.has('featured')};
+    feedback.textContent='Preparando o ZIP para publicar…';
+    const published=await window.arcadePublishGame(record,game,coverFile,(sent,total)=>{
+      feedback.textContent='Enviando arquivos ('+sent+'/'+total+')…';
+    });
+    games=[published,...games];
+    selectTrack(tabs.find(tab=>tab.dataset.track===projectTrack));
+    $('.filter').click();
+    renderHighlights();
+    if(published.featured){
+      slideIndex=slides.findIndex(item=>item.id===published.id);
+      rotationPaused=true;
+      showSlide();
+    }
+    form.reset();
+    updateTrackFields();
+    $('#upload').close();
+    if(published.featured) $('#destaques').scrollIntoView();
+    else $('#jogos').scrollIntoView();
+    $('#status').textContent=published.featured ? 'Jogo publicado e adicionado ao carrossel.' : 'Jogo publicado.';
   } catch(error){feedback.textContent=error.message||'Não foi possível preparar o jogo.';}
   finally {button.disabled=false;}
 };
-function readDataUrl(file) {
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>resolve(reader.result);
-    reader.onerror=()=>reject(Error('Não foi possível ler '+file.name+'.'));
-    reader.readAsDataURL(file);
-  });
-}
 render();
 const incoming=new URLSearchParams(location.search).get('jogo');
 loadGames().catch(error=>{$('#status').textContent=error.message;}).finally(()=>{
