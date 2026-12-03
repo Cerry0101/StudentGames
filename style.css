@@ -99,9 +99,6 @@
 #mentors-panel p{margin:8px 0 0;color:var(--muted)}
 #teacher{width:min(520px,calc(100% - 16px))}
 #teacher .dialog-actions{justify-content:flex-start}
-#teacher-admin{margin-top:22px}
-#teacher-requests{list-style:none;padding:0}
-#teacher-requests li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 @media(max-width:680px){
   .track-tabs{gap:5px}
   .track-tabs button{flex:1;padding-inline:4px;font-size:clamp(.8rem,3.7vw,1rem)}
