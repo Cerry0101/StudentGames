@@ -164,8 +164,15 @@ async function openGame(game) {
     const html=await response.json();
     if(typeof html!=='string') throw Error();
     if(selected!==game || !$('#play').open) return;
-    const policy="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'unsafe-inline' blob: data:; img-src blob: data:; media-src blob: data:; font-src blob: data:; worker-src blob:; connect-src blob: data:; form-action 'none'; base-uri 'none'";
-    frame.srcdoc='<!doctype html><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+html.replace(/^\s*<!doctype[^>]*>/i,'');
+    const assetBase = game.format==='construct3' ? new URL('./play/'+encodeURIComponent(game.id)+'/',location.href) : null;
+    const assetSource = assetBase ? ' '+assetBase.href : '';
+    const base = assetBase ? '<base href="'+assetBase.href+'">' : '';
+    const policy = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: data:"+assetSource
+      +"; style-src 'unsafe-inline' blob: data:"+assetSource
+      +"; img-src blob: data:"+assetSource+"; media-src blob: data:"+assetSource
+      +"; font-src blob: data:"+assetSource+"; worker-src blob:; connect-src blob: data:"+assetSource
+      +"; form-action 'none'; base-uri "+(assetBase ? assetBase.href : "'none'");
+    frame.srcdoc='<!doctype html><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+base+html.replace(/^\s*<!doctype[^>]*>/i,'');
     screen.replaceChildren(frame);
   } catch {
     if(selected===game && $('#play').open) screen.replaceChildren(node('p','loading-game','Não foi possível abrir este jogo.'));
@@ -304,7 +311,7 @@ $('#form').onsubmit=async event=>{
   const githubLink=$('#upload-github');
   githubLink.hidden=true;
   feedback.textContent='';
-  if(data.get('game').size>8*1024*1024 || data.get('cover').size>2*1024*1024){
+  if(data.get('game').size>12*1024*1024 || data.get('cover').size>2*1024*1024){
     feedback.textContent='O arquivo excede o tamanho permitido.';
     return;
   }
@@ -314,17 +321,15 @@ $('#form').onsubmit=async event=>{
     const coverFile=data.get('cover');
     const title=data.get('title').trim();
     const author=data.get('author').trim();
-    if(!title || !author || !game.size || !/\.html?$/i.test(game.name)) throw Error('Preencha o título, a autoria e selecione um arquivo HTML.');
+    const format=data.get('format');
+    if(!title || !author || format!=='construct3' || !game.size || !/\.zip$/i.test(game.name)) throw Error('Preencha o título, a autoria e selecione o ZIP do Construct 3.');
+    const signature = new Uint8Array(await game.slice(0,4).arrayBuffer());
+    if(![80,75,3,4].every((byte,index)=>signature[index]===byte)) throw Error('O arquivo selecionado não é um ZIP válido.');
     if(coverFile.size && !['image/png','image/jpeg','image/webp'].includes(coverFile.type)) throw Error('Use uma capa PNG, JPEG ou WebP.');
-    const cover=coverFile.size ? await new Promise((resolve,reject)=>{
-      const reader=new FileReader();
-      reader.onload=()=>resolve(reader.result);
-      reader.onerror=()=>reject(Error('Não foi possível ler a capa.'));
-      reader.readAsDataURL(coverFile);
-    }) : null;
+    const [archive,cover]=await Promise.all([readDataUrl(game),coverFile.size ? readDataUrl(coverFile) : null]);
     const projectTrack=data.get('track');
     const isGame=projectTrack===defaultTrack;
-    const record={title,author,track:projectTrack,category:isGame?data.get('category'):'Outros',featured:isGame&&data.has('featured'),date:new Date().toISOString(),cover,html:await game.text()};
+    const record={title,author,track:projectTrack,category:isGame?data.get('category'):'Outros',featured:isGame&&data.has('featured'),date:new Date().toISOString(),cover,format,zip:archive.split(',')[1]};
     const id=crypto.randomUUID();
     const download=node('a','');
     download.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)+'\n'],{type:'application/json'}));
@@ -338,6 +343,14 @@ $('#form').onsubmit=async event=>{
   } catch(error){feedback.textContent=error.message||'Não foi possível preparar o jogo.';}
   finally {button.disabled=false;}
 };
+function readDataUrl(file) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(Error('Não foi possível ler '+file.name+'.'));
+    reader.readAsDataURL(file);
+  });
+}
 render();
 const incoming=new URLSearchParams(location.search).get('jogo');
 loadGames().catch(error=>{$('#status').textContent=error.message;}).finally(()=>{

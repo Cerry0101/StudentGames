@@ -1,9 +1,12 @@
 import {copyFile, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const categories = ['Aventura', 'Ação', 'Raciocínio', 'Outros'];
 const tracks = ['games', 'robotica', 'designer'];
 const demos = ['orbita', 'ilhas', 'circuito', 'dunas'];
 const maxGame = 8 * 1024 * 1024;
+const maxConstructZip = 12 * 1024 * 1024;
 const maxCover = 2 * 1024 * 1024;
 const output = new URL('./dist/', import.meta.url);
 const source = new URL('./', import.meta.url);
@@ -20,13 +23,27 @@ for (const filename of (await readdir(new URL('games/',source))).filter(name=>na
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id)) throw Error(filename+' tem um nome inválido.');
   const game = JSON.parse(await readFile(new URL('games/'+filename,source),'utf8'));
   const track = game.track ?? 'games';
+  const format = game.format ?? 'html';
   if(
     typeof game.title !== 'string' || !game.title.trim() || game.title.length > 70 ||
     typeof game.author !== 'string' || !game.author.trim() || game.author.length > 70 ||
     !tracks.includes(track) || !categories.includes(game.category) || typeof game.featured!=='boolean' ||
     typeof game.date !== 'string' || !Number.isFinite(Date.parse(game.date)) ||
-    typeof game.html !== 'string' || !game.html.trim() || Buffer.byteLength(game.html)>maxGame
+    !['html','construct3'].includes(format)
   ) throw Error(filename+' tem dados inválidos.');
+
+  let html = game.html;
+  if(format==='construct3'){
+    const zip = game.zip;
+    if(typeof zip!=='string' || !zip || zip.length>Math.ceil(maxConstructZip/3)*4) throw Error(filename+' tem um ZIP inválido.');
+    const unpack = spawnSync(process.platform==='win32'?'py':'python3',[
+      fileURLToPath(new URL('unpack_construct.py',source)),fileURLToPath(new URL('play/'+id+'/',output)),
+    ],{input:zip,encoding:'utf8',maxBuffer:2*1024*1024});
+    if(unpack.error) throw unpack.error;
+    if(unpack.status!==0) throw Error(filename+': '+unpack.stderr);
+    html = unpack.stdout;
+  }
+  if(typeof html!=='string' || !html.trim() || Buffer.byteLength(html)>maxGame) throw Error(filename+' tem um HTML inválido.');
 
   let cover = null;
   if (game.cover != null) {
@@ -44,8 +61,8 @@ for (const filename of (await readdir(new URL('games/',source))).filter(name=>na
     await writeFile(new URL(cover,output),bytes);
   }
 
-  await writeFile(new URL('play/'+filename,output),JSON.stringify(game.html));
-  catalog.push({id,title:game.title.trim(),author:game.author.trim(),track,category:game.category,theme:categories.indexOf(game.category),date:game.date,featured:game.featured,cover});
+  await writeFile(new URL('play/'+filename,output),JSON.stringify(html));
+  catalog.push({id,title:game.title.trim(),author:game.author.trim(),track,category:game.category,theme:categories.indexOf(game.category),date:game.date,featured:game.featured,cover,format});
 }
 catalog.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
 await writeFile(new URL('catalog.json',output),JSON.stringify(catalog,null,2)+'\n');

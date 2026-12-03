@@ -5,7 +5,7 @@ Vitrine pública de jogos dos alunos, com carrossel de destaques do semestre, bu
 ## Publicar um jogo
 
 1. Abra **Área do professor → Preparar um jogo** na vitrine.
-2. Escolha a trilha Games, Robótica ou Designer, preencha os dados e selecione um arquivo HTML autônomo de até 8 MB. A capa opcional pode ter até 2 MB.
+2. Escolha a trilha Games, Robótica ou Designer, preencha os dados e selecione o ZIP de até 12 MB exportado pelo Construct 3 em **Web (HTML5)**, com index.html na raiz. No projeto, deixe **Use worker** em **No** e desative **Offline support** na exportação. A capa opcional pode ter até 2 MB.
 3. Se o jogo for um dos destaques do semestre, marque **Destacar no semestre**.
 4. Baixe o arquivo JSON e use **Enviar arquivo ao GitHub** para colocá-lo na pasta `games/`. Confirme o commit ou abra um pull request, conforme as permissões da sua conta.
 5. Quando a alteração chegar à branch `main`, a publicação é feita pelo GitHub Actions.
