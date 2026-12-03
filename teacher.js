@@ -66,6 +66,7 @@
     dialog.showModal();
     checkAccess();
   };
+  if (new URLSearchParams(location.search).get('area') === 'professor') $('.upload').click();
   $('#teacher-refresh').onclick = checkAccess;
   $('#teacher-prepare').onclick = async () => {
     if (!await checkAccess() || !dialog.open) return;

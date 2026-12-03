@@ -4,7 +4,7 @@
 <body>
 <header><div class="wrap nav"><a class="brand" href="./"><img class="brand-icon" src="./logo.png" alt="" width="38" height="38"><span>ARCADE<span class="accent">.</span><small>DA ESCOLA</small></span></a><nav aria-label="Menu"><a href="#jogos">Explorar jogos</a>
 <details class="account"><summary class="outline"><span class="account-avatar" aria-hidden="true"></span>Área do professor</summary>
-<div class="account-panel"><button class="outline upload" type="button">Entrar na área do professor</button></div>
+<div class="account-panel"><p>Entre com a conta Admin do Arcade.</p><button class="outline upload" type="button">Entrar como Admin</button></div>
 </details></nav></div></header>
 <main class="wrap">
 <section class="hero" id="destaques" aria-labelledby="titulo" aria-roledescription="carrossel">
@@ -50,5 +50,5 @@
 </section><p id="teacher-status" class="feedback" role="status"></p></dialog>
 <dialog id="upload"><div class="dialog-head"><h2>Preparar um jogo</h2><button class="icon close" aria-label="Fechar formulário">✕</button></div>
 <form id="form"><label>Título<input name="title" required maxlength="70"></label><label>Nome de exibição do aluno ou da equipe<input name="author" required maxlength="70"></label><label>Trilha<select name="track"><option value="games">Games</option><option value="robotica">Robótica</option><option value="designer">Designer</option></select></label><label id="category-field">Categoria<select name="category"><option>Aventura</option><option>Ação</option><option>Raciocínio</option><option>Outros</option></select></label><label>Arquivo HTML<input name="game" type="file" accept=".html,.htm" required><small>HTML único com scripts e recursos incorporados, até 8 MB.</small></label><label>Capa opcional<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPEG ou WebP, até 2 MB.</small></label><label class="highlight-choice"><input name="featured" type="checkbox"> Destacar no semestre</label><button class="primary" type="submit">Baixar arquivo para publicar</button><p class="feedback" id="upload-status" role="status"></p><a id="upload-github" href="https://github.com/Cerry0101/StudentGames/upload/main/games" target="_blank" rel="noopener" hidden>Enviar arquivo ao GitHub</a></form></dialog>
-<script defer src="./teacher.js?v=admin"></script>
+<script defer src="./teacher.js?v=admin-acesso"></script>
 </body></html>
