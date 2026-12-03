@@ -319,8 +319,15 @@ $('#form').onsubmit=async event=>{
   const feedback=$('#upload-status');
   const data=new FormData(form);
   feedback.textContent='';
-  if(data.get('game').size>12*1024*1024 || data.get('cover').size>2*1024*1024){
-    feedback.textContent='O arquivo excede o tamanho permitido.';
+  const oversized=[];
+  for(const [field,label,limit] of [['game','O ZIP do jogo',12],['cover','A imagem de capa',2]]){
+    const size=data.get(field).size/(1024*1024);
+    if(size<=limit) continue;
+    const actual=size.toLocaleString('pt-BR',{maximumFractionDigits:3});
+    oversized.push(label+' tem '+actual+' MB. Limite: '+limit+' MB.');
+  }
+  if(oversized.length){
+    feedback.textContent=oversized.join(' ');
     return;
   }
   button.disabled=true;
