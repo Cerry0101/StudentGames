@@ -9,7 +9,7 @@ const output = new URL('./dist/', import.meta.url);
 const source = new URL('./', import.meta.url);
 
 await Promise.all(['play/', 'demos/', 'covers/'].map(dir => mkdir(new URL(dir, output), {recursive:true})));
-await Promise.all(['index.html', 'style.css', 'app.js', 'logo.png'].map(name => copyFile(new URL(name, source), new URL(name, output))));
+await Promise.all(['index.html', 'style.css', 'app.js', 'teacher.js', 'logo.png'].map(name => copyFile(new URL(name, source), new URL(name, output))));
 
 const demo = await readFile(new URL('demo.html',source),'utf8');
 await Promise.all(demos.map((id,index) => writeFile(new URL('demos/'+id+'.json',output), JSON.stringify(demo.replace('DATA_THEME', String(index))))));

@@ -279,10 +279,6 @@ function updateTrackFields() {
   $('.highlight-choice').hidden = !isGame;
 }
 trackField.addEventListener('change',updateTrackFields);
-$('.upload').onclick=()=>{
-  $('.account').open = false;
-  $('#upload').showModal();
-};
 for(const button of document.querySelectorAll('.close')) button.onclick=()=>button.closest('dialog').close();
 $('#play').addEventListener('close',()=>{
   $('#screen').replaceChildren();
@@ -300,6 +296,7 @@ $('#full').onclick=async()=>{
 };
 $('#form').onsubmit=async event=>{
   event.preventDefault();
+  if (!await window.arcadeTeacherAllowed?.()) return;
   const form=event.currentTarget;
   const button=form.querySelector('button');
   const feedback=$('#upload-status');
