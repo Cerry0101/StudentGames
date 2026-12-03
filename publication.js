@@ -33,32 +33,43 @@
     const {unzipSync,strFromU8} = await import('./fflate.js');
     let expanded = 0;
     let entries = 0;
-    const names = new Set();
+    const names = new Map();
+    let entrypoint;
     const archive = unzipSync(new Uint8Array(await file.arrayBuffer()),{filter(entry){
-      const path = entry.name;
+      const path = entry.name.replaceAll('\\','/').replace(/^(\.\/)+/,'');
       if(path.endsWith('/')) return false;
-      const valid = path.split('/').every(part=>/^[\p{L}\p{N}_ .-]+$/u.test(part)
+      const parts = path.split('/');
+      if(parts[0]==='__MACOSX' || ['.DS_Store','Thumbs.db','desktop.ini'].includes(parts.at(-1))) return false;
+      const valid = parts.every(part=>/^[A-Za-z0-9_.,'!*$&@=;+() -]+$/.test(part)
         && part!=='.' && part!=='..' && !/[ .]$/.test(part));
-      if(!valid || names.has(path.toLowerCase())) throw Error('O ZIP contém um caminho inválido ou duplicado.');
-      names.add(path.toLowerCase());
+      if(!valid) throw Error('Caminho inválido no ZIP: “'+entry.name+'”. Confira o nome do arquivo e das pastas no projeto.');
+      if(names.has(path)) throw Error('Caminho duplicado no ZIP: “'+path+'”. Exporte o projeto novamente sem mesclar arquivos.');
+      names.set(path,entry.name);
       expanded += entry.originalSize;
       entries += 1;
       if(entries>2500) throw Error('O ZIP contém mais de 2.500 arquivos.');
       if(expanded>200*1024*1024) throw Error('O ZIP ocupa mais de 200 MB depois de descompactado.');
       if(entry.originalSize>50*1024*1024) throw Error('O arquivo '+path+' ocupa mais de 50 MB dentro do ZIP descompactado.');
-      if(path==='index.html') {
+      if(parts.at(-1).toLowerCase()==='index.html') {
         if(entry.originalSize>1024*1024) throw Error('O index.html ocupa mais de 1 MB dentro do ZIP.');
-      } else if(!Object.hasOwn(mime,path.split('.').pop().toLowerCase()) || /^cover\.(png|jpg|webp)$/i.test(path)) {
+        if(!entrypoint || parts.length<entrypoint.split('/').length) entrypoint=path;
+      } else if(!Object.hasOwn(mime,path.split('.').pop().toLowerCase())) {
         throw Error('Arquivo não suportado no ZIP: '+path);
       }
       return true;
     }});
-    if(!Object.hasOwn(archive,'index.html')) throw Error('O ZIP precisa ter um index.html na raiz.');
-    const html = strFromU8(archive['index.html']).replace(/^\uFEFF/,'');
+    if(!entrypoint) throw Error('O ZIP precisa ter o index.html da exportação Web do Construct 3.');
+    const base=entrypoint.slice(0,entrypoint.lastIndexOf('/')+1);
+    if([...names.keys()].some(path=>!path.startsWith(base))) throw Error('O ZIP contém arquivos fora da pasta do index.html. Exporte apenas um projeto.');
+    const html = strFromU8(archive[names.get(entrypoint)]).replace(/^\uFEFF/,'');
     if(!html.trim()) throw Error('O index.html está vazio.');
-    delete archive['index.html'];
-    if(Object.hasOwn(archive,'index.json')) throw Error('O arquivo index.json da raiz está reservado pelo Arcade.');
-    const files = Object.entries(archive).map(([path,bytes])=>[path,new Blob([bytes],{type:mime[path.split('.').pop().toLowerCase()]})]);
+    names.delete(entrypoint);
+    const files = [...names].map(([path,zipPath])=>{
+      const name=path.slice(base.length);
+      if(/^(index\.json|cover\.(png|jpg|webp))$/i.test(name)) throw Error('O nome “'+path+'” está reservado pelo Arcade.');
+      if(/\.html$/i.test(name)) throw Error('O ZIP contém mais de um index.html. Exporte apenas um projeto.');
+      return [name,new Blob([archive[zipPath]],{type:mime[name.split('.').pop().toLowerCase()]})];
+    });
     let coverName = null;
     if(cover.size) {
       const extension = {'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[cover.type];
