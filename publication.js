@@ -44,8 +44,8 @@
       expanded += entry.originalSize;
       entries += 1;
       if(entries>2500) throw Error('O ZIP contém mais de 2.500 arquivos.');
-      if(expanded>96*1024*1024) throw Error('O ZIP ocupa mais de 96 MB depois de descompactado.');
-      if(entry.originalSize>12*1024*1024) throw Error('O arquivo '+path+' ocupa mais de 12 MB dentro do ZIP descompactado.');
+      if(expanded>200*1024*1024) throw Error('O ZIP ocupa mais de 200 MB depois de descompactado.');
+      if(entry.originalSize>50*1024*1024) throw Error('O arquivo '+path+' ocupa mais de 50 MB dentro do ZIP descompactado.');
       if(path==='index.html') {
         if(entry.originalSize>1024*1024) throw Error('O index.html ocupa mais de 1 MB dentro do ZIP.');
       } else if(!Object.hasOwn(mime,path.split('.').pop().toLowerCase()) || /^cover\.(png|jpg|webp)$/i.test(path)) {

@@ -320,7 +320,7 @@ $('#form').onsubmit=async event=>{
   const data=new FormData(form);
   feedback.textContent='';
   const oversized=[];
-  for(const [field,label,limit] of [['game','O ZIP do jogo',12],['cover','A imagem de capa',2]]){
+  for(const [field,label,limit] of [['game','O ZIP do jogo',50],['cover','A imagem de capa',10]]){
     const size=data.get(field).size/(1024*1024);
     if(size<=limit) continue;
     const actual=size.toLocaleString('pt-BR',{maximumFractionDigits:3});
