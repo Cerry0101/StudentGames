@@ -198,7 +198,7 @@ async function prepareConstructPlayer(html,assetBase) {
     .replace(/<\/script/gi,'<\\/script');
   return html
     .replace(/<script\b[^>]*\bsrc=["'](?:\.\/)?scripts\/register-sw\.js["'][^>]*>\s*<\/script>/gi,'')
-    .replace(mainTag,()=>'<script type="module">'+compatible+'</script>');
+    .replace(mainTag,()=>'<script>Object.defineProperty(navigator,"gpu",{value:undefined,configurable:true});</script><script type="module">'+compatible+'</script>');
 }
 
 async function loadGames() {
