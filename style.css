@@ -104,3 +104,18 @@
   .track-tabs button{flex:1;padding-inline:4px;font-size:clamp(.8rem,3.7vw,1rem)}
   #track-panel>.search{width:100%}
 }
+
+@media (max-width:680px), (pointer:coarse) and (max-height:650px){
+  html:has(#play[open]){overflow:hidden}
+  #play{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#000}
+  #play-stage,#play-stage:fullscreen{position:relative;width:100%;height:100%;overflow:hidden;background:#000}
+  #play #screen{position:absolute;inset:0;margin:0;border-radius:0;background:#000}
+  #play #screen iframe{width:100%;height:100%}
+  #play .dialog-head{position:absolute;z-index:1;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
+  #play .dialog-head>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #play .close{width:44px;padding:0;background:#0d173be8}
+  #play .dialog-actions{position:absolute;z-index:1;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));margin:0}
+  #play #share{min-height:44px;background:#0d173be8}
+  #play #full,#play #share-status:empty{display:none}
+  #play #share-status{position:absolute;z-index:1;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:6px 10px;border-radius:8px;background:#0d173be8;color:var(--text);text-align:center}
+}

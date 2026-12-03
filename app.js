@@ -107,7 +107,7 @@ function gameCard(game) {
   thumb.append(node('span','badge',game.category));
   const body=node('span','card-body');
   body.append(node('span','card-title',game.title),node('span','credit',game.author),node('span','play-mark','▶'));
-  card.append(thumb,body); card.addEventListener('click',()=>openGame(game));
+  card.append(thumb,body); card.addEventListener('click',()=>openGame(game,true));
   return card;
 }
 
@@ -144,7 +144,9 @@ function renderHighlights() {
   showSlide();
 }
 
-async function openGame(game) {
+const compactPlayer = matchMedia('(max-width:680px), (pointer:coarse) and (max-height:650px)');
+
+async function openGame(game,fromPlayButton=false) {
   selected=game;
   $('#play-title').textContent=game.title;
   $('#play-credit').textContent=game.author;
@@ -155,6 +157,9 @@ async function openGame(game) {
   const screen = $('#screen');
   screen.replaceChildren(node('p','loading-game','Carregando jogo…'));
   if(!$('#play').open) $('#play').showModal();
+  if(fromPlayButton && compactPlayer.matches && document.fullscreenEnabled && !document.fullscreenElement){
+    $('#play-stage').requestFullscreen?.().catch(()=>{});
+  }
   const url=new URL(location.href);url.hash='';url.searchParams.set('jogo',game.id);
   history.replaceState(null,'',url);
   try {
@@ -250,7 +255,7 @@ carousel.addEventListener('focusin',event=>{
 });
 $('#slide-prev').onclick = () => moveSlide(-1);
 $('#slide-next').onclick = () => moveSlide(1);
-$('#slide-play').onclick = () => openGame(slides[slideIndex]);
+$('#slide-play').onclick = () => openGame(slides[slideIndex],true);
 $('#slide-pause').onclick = () => {
   rotationPaused = !rotationPaused;
   $('#slide-caption').setAttribute('aria-live',rotationPaused?'polite':'off');
@@ -318,6 +323,7 @@ function updateTrackFields() {
 trackField.addEventListener('change',updateTrackFields);
 for(const button of document.querySelectorAll('.close')) button.onclick=()=>button.closest('dialog').close();
 $('#play').addEventListener('close',()=>{
+  if(document.fullscreenElement===$('#play-stage')) document.exitFullscreen().catch(()=>{});
   $('#screen').replaceChildren();
   const url=new URL(location.href);url.searchParams.delete('jogo');history.replaceState(null,'',url);
   selected=undefined;

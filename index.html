@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1030"><title>Arcade da Escola</title><link rel="icon" type="image/png" href="./logo.png"><link rel="stylesheet" href="./style.css?v=professores"><script defer src="./publication.js?v=caminhos-zip"></script><script defer src="./app.js?v=construct-webgl"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1030"><title>Arcade da Escola</title><link rel="icon" type="image/png" href="./logo.png"><link rel="stylesheet" href="./style.css?v=jogo-mobile"><script defer src="./publication.js?v=caminhos-zip"></script><script defer src="./app.js?v=jogo-mobile"></script></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="./"><img class="brand-icon" src="./logo.png" alt="" width="38" height="38"><span>ARCADE<span class="accent">.</span><small>DA ESCOLA</small></span></a><nav aria-label="Menu"><a href="#jogos">Explorar jogos</a>
 <details class="account"><summary class="outline"><span class="account-avatar" aria-hidden="true"></span>Área do professor</summary>
@@ -40,7 +40,7 @@
 </div>
 </section></main>
 <footer><div class="wrap footer"><a class="brand" href="./"><img class="brand-icon" src="./logo.png" alt="" width="38" height="38"> ARCADE DA ESCOLA</a><span>Jogos para explorar e compartilhar.</span></div></footer>
-<dialog id="play"><div class="dialog-head"><div><h2 id="play-title"></h2><p id="play-credit"></p></div><button class="icon close" aria-label="Fechar jogo">✕</button></div><div id="screen"></div><div class="dialog-actions"><button id="share" class="outline">Copiar link</button><button id="full" class="outline">Tela cheia</button></div><p class="feedback" id="share-status" role="status"></p></dialog>
+<dialog id="play" aria-labelledby="play-title"><div id="play-stage"><div class="dialog-head"><div><h2 id="play-title"></h2><p id="play-credit"></p></div><button class="icon close" aria-label="Fechar jogo">✕</button></div><div id="screen"></div><div class="dialog-actions"><button id="share" class="outline">Copiar link</button><button id="full" class="outline">Tela cheia</button></div><p class="feedback" id="share-status" role="status"></p></div></dialog>
 <dialog id="teacher"><div class="dialog-head"><h2>Área do professor</h2><button class="icon close" aria-label="Fechar área do professor">✕</button></div>
 <form id="teacher-login"><label>Usuário<input name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Senha<input name="password" type="password" autocomplete="current-password" required></label><div class="dialog-actions"><button class="primary" type="submit" value="login">Entrar</button></div></form>
 <div id="teacher-tools" class="dialog-actions" hidden><button id="teacher-prepare" class="primary" type="button">Publicar um jogo novo</button></div>
