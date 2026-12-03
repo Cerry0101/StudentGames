@@ -158,7 +158,10 @@ async function openGame(game,fromPlayButton=false) {
   screen.replaceChildren(node('p','loading-game','Carregando jogo…'));
   if(!$('#play').open) $('#play').showModal();
   if(fromPlayButton && compactPlayer.matches && document.fullscreenEnabled && !document.fullscreenElement){
-    $('#play-stage').requestFullscreen?.().catch(()=>{});
+    $('#play-stage').requestFullscreen?.().then(()=>{
+      if($('#play').open) return window.screen.orientation?.lock?.('landscape');
+      if(document.fullscreenElement===$('#play-stage')) return document.exitFullscreen();
+    }).catch(()=>{});
   }
   const url=new URL(location.href);url.hash='';url.searchParams.set('jogo',game.id);
   history.replaceState(null,'',url);
@@ -323,7 +326,10 @@ function updateTrackFields() {
 trackField.addEventListener('change',updateTrackFields);
 for(const button of document.querySelectorAll('.close')) button.onclick=()=>button.closest('dialog').close();
 $('#play').addEventListener('close',()=>{
-  if(document.fullscreenElement===$('#play-stage')) document.exitFullscreen().catch(()=>{});
+  if(document.fullscreenElement===$('#play-stage')){
+    screen.orientation?.unlock?.();
+    document.exitFullscreen().catch(()=>{});
+  }
   $('#screen').replaceChildren();
   const url=new URL(location.href);url.searchParams.delete('jogo');history.replaceState(null,'',url);
   selected=undefined;
