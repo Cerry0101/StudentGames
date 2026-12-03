@@ -1,7 +1,7 @@
 (() => {
   const endpoint = 'https://cayvwmufzacarbewwgak.supabase.co';
   const publishableKey = 'sb_publishable_i1BpVjQTZmxJ1Xu2LzMa-w_P3sDFX0j';
-  const accountEmail = 'admin@arcade-escola.example.com';
+  const accountEmail = 'belem.happycode@gmail.com';
   const $ = selector => document.querySelector(selector);
   const dialog = $('#teacher');
   const loginForm = $('#teacher-login');
