@@ -95,6 +95,80 @@ function node(tag, className, content) {
   return el;
 }
 
+const metricsFormatter = new Intl.NumberFormat('pt-BR');
+let voter;
+
+function visitorId() {
+  if(!voter){
+    try {
+      voter=localStorage.getItem('arcade-visitor') || crypto.randomUUID();
+      localStorage.setItem('arcade-visitor',voter);
+    } catch { voter=crypto.randomUUID(); }
+  }
+  return voter;
+}
+
+const localLikes = new Map();
+const pendingLikes = new Set();
+function isLiked(id) {
+  if(localLikes.has(id)) return localLikes.get(id);
+  try { return localStorage.getItem('arcade-liked:'+id)==='yes'; }
+  catch { return false; }
+}
+
+function syncMetrics(game) {
+  const liked=isLiked(game.id);
+  for(const panel of document.querySelectorAll('[data-metrics="'+game.id+'"]')){
+    panel.querySelector('.view-count').textContent=metricsFormatter.format(game.views??0);
+    panel.querySelector('.like-count').textContent=metricsFormatter.format(game.likes??0);
+    const button=panel.querySelector('.like');
+    button.setAttribute('aria-pressed',String(liked));
+    button.setAttribute('aria-label',liked?'Retirar curtida de '+game.title:'Curtir '+game.title);
+    button.disabled=pendingLikes.has(game.id);
+  }
+}
+
+function gameMetrics(game) {
+  const panel=node('div','game-metrics');
+  panel.dataset.metrics=game.id;
+  const views=node('span','view-metric');
+  views.title='Acessos';
+  const eye=node('span','eye-icon');
+  eye.setAttribute('aria-hidden','true');
+  const count=node('span','view-count',metricsFormatter.format(game.views??0));
+  views.append(eye,node('span','metric-label','Acessos: '),count);
+  const like=node('button','like');
+  like.type='button';
+  const heart=node('span','heart-icon','♥');
+  heart.setAttribute('aria-hidden','true');
+  like.append(heart,node('span','like-count',metricsFormatter.format(game.likes??0)));
+  like.setAttribute('aria-pressed',String(isLiked(game.id)));
+  like.setAttribute('aria-label',isLiked(game.id)?'Retirar curtida de '+game.title:'Curtir '+game.title);
+  like.disabled=pendingLikes.has(game.id);
+  const feedback=node('span','metric-feedback');
+  feedback.setAttribute('role','status');
+  like.onclick=async()=>{
+    if(pendingLikes.has(game.id)) return;
+    const liked=!isLiked(game.id);
+    pendingLikes.add(game.id);
+    feedback.textContent='';
+    syncMetrics(game);
+    try {
+      const total=await window.arcadePublication.gameMetric('like',{game:game.id,visitor:visitorId(),liked});
+      if(total===null) throw Error();
+      game.likes=total;
+      localLikes.set(game.id,liked);
+      try { localStorage.setItem('arcade-liked:'+game.id,liked?'yes':'no'); } catch {}
+    } catch { feedback.textContent='Não foi possível atualizar a curtida.'; }
+    finally {
+      pendingLikes.delete(game.id);
+      syncMetrics(game);
+    }
+  };
+  panel.append(views,like,feedback);
+  return panel;
+}
+
 function gameCard(game) {
   const card = node('button','card');
   const thumb = node('span','thumb');
@@ -108,7 +182,10 @@ function gameCard(game) {
   const body=node('span','card-body');
   body.append(node('span','card-title',game.title),node('span','credit',game.author),node('span','play-mark','▶'));
   card.append(thumb,body); card.addEventListener('click',()=>openGame(game,true));
-  return card;
+  if(game.source!=='supabase') return card;
+  const tile=node('article','game-tile');
+  tile.append(card,gameMetrics(game));
+  return tile;
 }
 
 function render() {
@@ -151,6 +228,7 @@ async function openGame(game,fromPlayButton=false) {
   $('#play-title').textContent=game.title;
   $('#play-credit').textContent=game.author;
   $('#share-status').textContent='';
+  $('#play-metrics').replaceChildren(...(game.source==='supabase'?[gameMetrics(game)]:[]));
   const frame=node('iframe','');
   frame.title=game.title;
   frame.setAttribute('sandbox','allow-scripts');
@@ -185,6 +263,13 @@ async function openGame(game,fromPlayButton=false) {
       +"; font-src blob: data:"+assetSource+"; worker-src blob:; connect-src blob: data:"+assetSource
       +"; form-action 'none'; base-uri "+(assetBase ? assetBase.href : "'none'");
     frame.srcdoc='<!doctype html><meta http-equiv="Content-Security-Policy" content="'+policy+'">'+base+html.replace(/^\s*<!doctype[^>]*>/i,'');
+    if(game.source==='supabase') frame.addEventListener('load',async()=>{
+      try {
+        const total=await window.arcadePublication.gameMetric('view',{game:game.id});
+        if(total!==null) game.views=Math.max(game.views??0,total);
+        syncMetrics(game);
+      } catch {}
+    },{once:true});
     screen.replaceChildren(frame);
   } catch {
     if(selected===game && $('#play').open) screen.replaceChildren(node('p','loading-game','Não foi possível abrir este jogo.'));
@@ -291,10 +376,6 @@ function selectTrack(tab) {
     item.setAttribute('aria-selected',String(item===tab));
     item.tabIndex = item===tab ? 0 : -1;
   }
-  const showMentors = tab.id==='tab-mentores';
-  $('#mentors-panel').hidden = !showMentors;
-  $('#track-panel').hidden = showMentors;
-  if(showMentors) return;
   track = tab.dataset.track;
   $('#track-panel').setAttribute('aria-labelledby',tab.id);
   $('.filters').hidden = track!==defaultTrack;

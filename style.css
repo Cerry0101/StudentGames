@@ -94,9 +94,9 @@
 .track-tabs button:focus-visible{outline-offset:-4px}
 #track-panel>.search{width:min(100%,290px);margin-bottom:14px}
 #track-panel>.search input{width:100%}
-#mentors-panel{padding:20px;border:1px solid var(--line);border-radius:12px;background:#141d44}
-#mentors-panel h3{font-size:1.3rem}
-#mentors-panel p{margin:8px 0 0;color:var(--muted)}
+#mentores{padding:20px;border:1px solid var(--line);border-radius:12px;background:#141d44}
+#mentores h2{font-size:1.3rem}
+#mentores p{margin:8px 0 0;color:var(--muted)}
 #teacher{width:min(520px,calc(100% - 16px))}
 #teacher .dialog-actions{justify-content:flex-start}
 @media(max-width:680px){
@@ -121,4 +121,28 @@
 @media (max-width:680px) and (orientation:portrait){
   #play-content{inset:auto;top:50%;left:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
   #play .dialog-head{top:max(8px,env(safe-area-inset-right));right:max(8px,env(safe-area-inset-bottom))}
+}
+
+#mentores{margin:0 0 36px;scroll-margin-top:18px}
+.nav-links{display:flex;align-items:center;gap:18px}
+#teacher-logout{display:block;margin-top:10px}
+.game-tile{min-width:0;display:grid;grid-template-rows:1fr auto;border:1px solid var(--line);border-radius:15px;background:#131d44}
+.game-tile .card{width:100%;border:0;border-radius:14px 14px 0 0}
+.game-tile .card:hover{transform:none}
+.game-metrics{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 10px;color:var(--muted);font-size:.83rem}
+.view-metric,.like{display:inline-flex;align-items:center;gap:5px}
+.eye-icon{display:inline-grid;place-items:center;width:14px;height:9px;border:1px solid currentColor;border-radius:75% 75%;flex:none}
+.eye-icon::after{content:'';width:4px;height:4px;border-radius:50%;background:currentColor}
+.like{min-height:34px;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:#18244e;color:var(--text);cursor:pointer}
+.like[aria-pressed=true] .heart-icon{color:#ff86aa}
+.metric-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.metric-feedback:empty{display:none}
+#play-metrics .game-metrics{padding:4px 0}
+@media(max-width:680px){
+  .nav{flex-wrap:wrap;padding:8px 0}
+  .nav nav{display:contents}
+  .nav-links{flex-basis:100%;order:2;gap:17px}
+  .nav nav .nav-links a{display:inline-flex;align-items:center;min-height:40px}
+  .track-tabs button{font-size:clamp(.72rem,3.3vw,1rem)}
+  .game-metrics .like{min-height:42px}
 }

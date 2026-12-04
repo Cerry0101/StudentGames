@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
 const categories = ['Aventura', 'Ação', 'Raciocínio', 'Outros'];
-const tracks = ['games', 'robotica', 'designer'];
+const tracks = ['games', 'robotica', 'designer', 'aplicativos'];
 const demos = ['orbita', 'ilhas', 'circuito', 'dunas'];
 const maxGame = 8 * 1024 * 1024;
 const maxConstructZip = 12 * 1024 * 1024;

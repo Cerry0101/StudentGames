@@ -13,6 +13,14 @@
 
   function baseFor(id) { return publicRoot + id + '/'; }
 
+  async function gameMetric(name,body) {
+    const result=await fetch(endpoint+'/rest/v1/rpc/arcade_game_'+name,{
+      method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(body),
+    });
+    if(!result.ok) throw Error('Não foi possível atualizar o jogo.');
+    return result.json();
+  }
+
   async function readCatalog() {
     const result = [];
     for(let offset=0;;offset+=500) {
@@ -121,5 +129,5 @@
     }
   }
 
-  window.arcadePublication = {endpoint,key,baseFor,readCatalog,publish};
+  window.arcadePublication = {endpoint,key,baseFor,readCatalog,publish,gameMetric};
 })();
